@@ -80,8 +80,8 @@ window.TGO_EVENTS = [
   { date: '2026-11-28', label: '2026.11.28', type: 'outside', previewOpen: true,
     title: 'TGO TALKS 第三季', titleEn: 'TGO TALKS · Season 3',
     time: '14:00–17:30', place: '北京海淀区搜狐媒体大厦', placeEn: 'Sohu Media Plaza, Haidian, Beijing',
-    summary: 'TGO 鲲鹏会北京分会举办了 TGO TALKS 第三季，TGO46 组员康建华登台分享。',
-    summaryEn: 'TGO Beijing hosted TGO TALKS Season 3, where TGO46 member Kang Jianhua spoke onstage.',
+    summary: 'TGO 鲲鹏会北京分会举办了 TGO TALKS 第三季，我们组康建华首发分享。',
+    summaryEn: 'TGO Beijing hosted TGO TALKS Season 3, and our group’s Kang Jianhua was the first speaker.',
     photos: [{ src: 'tgo-talks-2026-11-28-kang-jianhua', alt: '康建华手持麦克风，在 TGO TALKS 第三季现场分享', altEn: 'Kang Jianhua speaking into a microphone onstage at TGO TALKS Season 3', w: 3, h: 2 }] },
   { date: '2026-12-14', label: '2026.12.14', ...groupMeeting(2, 2), scheduled: true }
 ].map((e) => ({ ...e, photos: (e.photos || []).map((p) => ({ ...p, base: P + p.src })) }));

@@ -209,12 +209,51 @@ ol, ul { list-style: none; padding: 0; }
 .copy-box { background: var(--white); border: 1px solid var(--line); padding: 1rem; font-size: var(--fs-sm); color: var(--slate); }
 
 .lightbox { display: grid; }
+.lightbox.can-swipe { touch-action: pan-y pinch-zoom; }
 .lightbox img { width: 100%; max-height: 74vh; object-fit: contain; background: #000; }
 .lightbox-bar { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.25rem; font-size: var(--fs-sm); color: rgba(242,241,237,.75); }
 .lightbox-bar .mono { color: var(--gold); font-size: var(--fs-xs); }
 .lightbox-bar .nav { margin-left: auto; display: flex; gap: .4rem; }
 .lightbox-bar .nav button { width: 40px; height: 40px; box-shadow: inset 0 0 0 1px var(--line-dark); color: var(--paper); }
 .lightbox-bar .nav button:hover { background: var(--steel); }
+
+@media (max-width: 680px), (hover: none) and (pointer: coarse) {
+  :root:has(.modal.is-wide[open]) { overflow: hidden; overscroll-behavior: none; }
+  .modal.is-wide[open] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    overscroll-behavior: none;
+    animation: none;
+    box-shadow: none;
+  }
+  .is-wide .modal-top {
+    padding: max(.25rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) .25rem max(.75rem, env(safe-area-inset-left));
+  }
+  .is-wide .modal-top button, .is-wide .lightbox-bar .nav button { width: 44px; height: 44px; }
+  .is-wide .lightbox { height: 100%; grid-template-rows: minmax(0, 1fr) auto; }
+  .is-wide .lightbox img { height: 100%; min-height: 0; max-height: none; }
+  .is-wide .lightbox-bar {
+    gap: .65rem;
+    padding: .625rem max(.75rem, env(safe-area-inset-right)) max(.625rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+    max-height: 35vh;
+    max-height: 35dvh;
+    overflow-y: auto;
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+  }
+  .is-wide .lightbox-bar .mono { flex: none; white-space: nowrap; }
+  .is-wide .lightbox-bar > span:not(.mono) { min-width: 0; overflow-wrap: anywhere; }
+  .is-wide .lightbox-bar .nav { flex: none; }
+}
 
 .toast { position: fixed; inset: auto auto 2rem 50%; margin: 0; border: 0; overflow: visible; z-index: 60; transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; background: var(--gold); color: var(--ink); padding: .85rem 1.25rem; font-size: var(--fs-sm); font-weight: 700; box-shadow: 0 12px 40px rgba(0,0,0,.35); transition: opacity var(--dur-fast), transform var(--dur) var(--ease-out); }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }

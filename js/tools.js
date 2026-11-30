@@ -144,12 +144,12 @@
   }
 
 
-  /* photo lightbox: list = [{ base, alt, altEn }], keyboard ← → to step */
+  /* photo lightbox: list = [{ base, alt, altEn }] */
   function lightbox(list, start) {
     let i = start;
     const img = el('img', { alt: '' });
     const cap = el('span');
-    const count = el('span', { class: 'mono' });
+    const count = el('span', { class: 'mono', 'aria-live': 'polite', 'aria-atomic': 'true' });
     const prev = el('button', { type: 'button', 'aria-label': t('上一张', 'Previous') }, '←');
     const next = el('button', { type: 'button', 'aria-label': t('下一张', 'Next') }, '→');
     const show = () => {
@@ -175,6 +175,22 @@
     show();
     open([h, wrap], true);
     if (list.length > 1) {
+      wrap.classList.add('can-swipe');
+      let swipe = null;
+      wrap.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'touch') return;
+        swipe = event.isPrimary && !event.target.closest('button')
+          ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+          : null;
+      });
+      wrap.addEventListener('pointerup', (event) => {
+        if (swipe?.id !== event.pointerId) return;
+        const dx = event.clientX - swipe.x;
+        const dy = event.clientY - swipe.y;
+        swipe = null;
+        if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
+      });
+      wrap.addEventListener('pointercancel', () => { swipe = null; });
       modal.onkeydown = (e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
       next.focus();
     } else $('#modal-close').focus();

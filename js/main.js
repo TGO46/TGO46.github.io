@@ -117,7 +117,7 @@
     img.decoding = 'async';
     pic.append(src, img);
     b.append(pic);
-    b.addEventListener('click', () => window.TGO_TOOLS && window.TGO_TOOLS.lightbox(list, i));
+    b.addEventListener('click', () => window.TGO_TOOLS && window.TGO_TOOLS.lightbox(list, i, b));
     return b;
   }
 

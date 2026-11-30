@@ -145,22 +145,65 @@
 
 
   /* photo lightbox: list = [{ base, alt, altEn }] */
-  function lightbox(list, start) {
+  function lightbox(list, start, opener) {
     let i = start;
-    const img = el('img', { alt: '' });
-    const cap = el('span');
+    const mobile = matchMedia('(max-width: 680px), (hover: none) and (pointer: coarse)');
+    const track = el('div', { class: 'lightbox-track' });
+    const slides = list.map((photo) => {
+      const label = t(photo.alt, photo.altEn);
+      const figure = el('div', { class: 'lightbox-slide', 'aria-hidden': 'true' });
+      const image = el('img', { alt: label, draggable: 'false' });
+      if (photo.tone) image.style.filter = `url(#tone-${photo.tone})`;
+      figure.append(image);
+      track.append(figure);
+      return { figure, image, label };
+    });
+    const cap = el('span', { class: 'lightbox-caption' });
     const count = el('span', { class: 'mono', 'aria-live': 'polite', 'aria-atomic': 'true' });
     const prev = el('button', { type: 'button', 'aria-label': t('上一张', 'Previous') }, '←');
     const next = el('button', { type: 'button', 'aria-label': t('下一张', 'Next') }, '→');
-    const show = () => {
-      const p = list[i];
-      img.src = `${p.base}-2000.jpg`;
-      img.style.filter = p.tone ? `url(#tone-${p.tone})` : '';
-      img.alt = t(p.alt, p.altEn);
-      cap.textContent = t(p.alt, p.altEn);
-      count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+    const loadPreview = (index) => {
+      const slide = slides[index];
+      if (!slide || slide.image.hasAttribute('src')) return;
+      const base = list[index].base;
+      slide.image.addEventListener('error', () => { slide.image.src = `${base}-1000.jpg`; }, { once: true });
+      slide.image.src = `${base}-1000.webp`;
     };
-    const go = (d) => { i = (i + d + list.length) % list.length; show(); };
+    const show = (index) => {
+      slides[i].figure.classList.remove('is-current');
+      slides[i].figure.setAttribute('aria-hidden', 'true');
+      i = index;
+      const { figure, image, label } = slides[i];
+      figure.classList.add('is-current');
+      figure.removeAttribute('aria-hidden');
+      cap.textContent = label;
+      count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+      prev.disabled = mobile.matches && i === 0;
+      next.disabled = mobile.matches && i === list.length - 1;
+      loadPreview(i);
+      if (mobile.matches) {
+        loadPreview(i - 1);
+        loadPreview(i + 1);
+      }
+      if (image.dataset.full) return;
+      image.dataset.full = 'true';
+      const full = new Image();
+      full.src = `${list[i].base}-2000.jpg`;
+      full.decode().then(() => { image.src = full.src; }, () => {
+        delete image.dataset.full;
+        loadPreview(index);
+      });
+    };
+    const go = (direction) => {
+      if (!mobile.matches) {
+        show((i + direction + list.length) % list.length);
+        return;
+      }
+      const target = i + direction;
+      if (!slides[target]) return;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollTo({ left: target * track.clientWidth, behavior: reduce ? 'instant' : 'smooth' });
+    };
     prev.onclick = () => go(-1);
     next.onclick = () => go(1);
     const nav = el('div', { class: 'nav' });
@@ -169,31 +212,35 @@
     if (list.length > 1) bar.append(count, cap, nav);
     else bar.append(cap);
     const wrap = el('div', { class: 'lightbox' });
-    wrap.append(img, bar);
+    wrap.append(track, bar);
     const h = el('h2', { id: 'modal-title', class: 'visually-hidden' }, t('活动照片', 'Event photos'));
     h.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
-    show();
+    show(start);
+    opener?.focus({ preventScroll: true });
     open([h, wrap], true);
     if (list.length > 1) {
-      wrap.classList.add('can-swipe');
-      let swipe = null;
-      wrap.addEventListener('pointerdown', (event) => {
-        if (event.pointerType !== 'touch') return;
-        swipe = event.isPrimary && !event.target.closest('button')
-          ? { id: event.pointerId, x: event.clientX, y: event.clientY }
-          : null;
+      let width = track.clientWidth;
+      if (mobile.matches) track.scrollLeft = i * width;
+      track.addEventListener('scroll', () => {
+        if (!mobile.matches || !width || track.clientWidth !== width) return;
+        const index = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / width)));
+        if (index !== i) show(index);
+      }, { passive: true });
+      const layout = new ResizeObserver(() => {
+        if (width === track.clientWidth || !track.clientWidth) return;
+        width = track.clientWidth;
+        track.scrollLeft = mobile.matches ? i * width : 0;
+        show(i);
       });
-      wrap.addEventListener('pointerup', (event) => {
-        if (swipe?.id !== event.pointerId) return;
-        const dx = event.clientX - swipe.x;
-        const dy = event.clientY - swipe.y;
-        swipe = null;
-        if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
-      });
-      wrap.addEventListener('pointercancel', () => { swipe = null; });
-      modal.onkeydown = (e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
-      next.focus();
-    } else $('#modal-close').focus();
+      layout.observe(track);
+      modal.addEventListener('close', () => layout.disconnect(), { once: true });
+      modal.onkeydown = (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        go(event.key === 'ArrowLeft' ? -1 : 1);
+      };
+    }
+    $('#modal-close').focus({ preventScroll: true });
   }
 
   const views = { timer: timerView, draw: drawView, agenda: agendaView };

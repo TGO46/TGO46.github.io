@@ -214,7 +214,16 @@ ol, ul { list-style: none; padding: 0; }
 .lightbox-slide.is-current { display: block; }
 .lightbox-slide.is-video.is-current { display: grid; place-items: center; }
 .lightbox img { width: 100%; max-height: 74vh; object-fit: contain; background: #000; }
-.lightbox video { grid-area: 1 / 1; width: 100%; max-height: 74vh; aspect-ratio: 16 / 9; object-fit: contain; }
+.lightbox video, .lightbox .lightbox-poster {
+  grid-area: 1 / 1;
+  width: min(100%, calc(74vh * 16 / 9));
+  height: auto;
+  max-height: 74vh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+.lightbox .lightbox-poster { object-fit: cover; pointer-events: none; }
+.lightbox-poster[hidden] { display: none; }
 .lightbox-play {
   grid-area: 1 / 1;
   z-index: 1;
@@ -280,8 +289,8 @@ ol, ul { list-style: none; padding: 0; }
     scroll-snap-stop: always;
   }
   .is-wide .lightbox img { height: 100%; min-height: 0; max-height: none; }
-  .is-wide .lightbox-slide.is-video { display: grid; place-items: center; }
-  .is-wide .lightbox video { max-height: 100%; }
+  .is-wide .lightbox-slide.is-video { display: grid; place-items: center; container-type: size; }
+  .is-wide .lightbox video, .is-wide .lightbox .lightbox-poster { width: min(100%, calc(100cqh * 16 / 9)); height: auto; max-height: 100%; }
   .is-wide .lightbox-bar {
     height: calc(4.5rem + env(safe-area-inset-bottom));
     gap: .75rem;

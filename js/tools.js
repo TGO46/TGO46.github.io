@@ -165,7 +165,11 @@
       const label = t(film.title, film.titleEn);
       const figure = el('div', { class: 'lightbox-slide is-video', 'aria-hidden': 'true', inert: '' });
       const video = el('video', {
-        playsinline: '', preload: 'none', poster: film.poster, 'aria-label': label
+        playsinline: '', preload: 'none', 'aria-label': label
+      });
+      const poster = el('img', {
+        class: 'lightbox-poster', src: film.poster, width: film.posterWidth, height: film.posterHeight,
+        alt: '', draggable: 'false'
       });
       const play = el('button', { type: 'button', class: 'lightbox-play', 'aria-label': t('播放：', 'Play: ') + label });
       play.addEventListener('click', () => {
@@ -173,11 +177,12 @@
         if (!video.hasAttribute('src')) video.src = film.src;
         video.play().then(() => {
           video.controls = true;
+          poster.hidden = true;
           play.hidden = true;
           if (!figure.inert && modal.open) video.focus({ preventScroll: true });
         }).catch(() => { play.disabled = false; });
       });
-      figure.append(video, play);
+      figure.append(video, poster, play);
       track.append(figure);
       slides.push({ figure, video, label });
     }

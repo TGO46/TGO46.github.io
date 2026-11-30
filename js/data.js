@@ -58,8 +58,8 @@ window.TGO_EVENTS = [
       { src: 'billiards', tone: 'daylight', alt: '一位组员俯身打台球', altEn: 'A member lining up a pool shot', w: 4, h: 3 },
       { src: 'museum-dog-group', tone: 'backlit', alt: '组员在美术馆里抱着狗合影', altEn: 'Group portrait inside the art museum with a dog in their arms', w: 3, h: 2 }
     ],
-    video: { src: 'assets/video/summer-2026.mp4', poster: 'assets/video/jinhai-bibo-shilinxia-cover.webp',
-      posterWidth: 2182, posterHeight: 1576,
+    video: { src: 'assets/video/summer-2026.mp4', poster: 'assets/video/jinhai-bibo-shilinxia-cover-1440.webp',
+      posterWidth: 1440, posterHeight: 1040,
       title: '夏日游记', titleEn: 'Summer Film' } },
   { date: '2026-07-21', label: '2026.07.21', ...groupMeeting(1, 9),
     talks: [{ speaker: '康建华', speakerEn: 'Kang Jianhua (Kevin)', title: 'AI × 跨境电商：低价红利退潮之后', titleEn: 'AI × cross-border e-commerce, after cheap growth',

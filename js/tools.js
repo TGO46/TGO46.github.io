@@ -42,7 +42,11 @@
     body.replaceChildren(...nodes);
     if (!modal.open) modal.showModal();
   }
-  function close() { stopTimer(); modal.close(); }
+  function close() {
+    stopTimer();
+    $('video', body)?.pause();
+    modal.close();
+  }
 
   function actions(...buttons) {
     const row = el('div', { class: 'modal-actions' });
@@ -144,8 +148,7 @@
   }
 
 
-  /* photo lightbox: list = [{ base, alt, altEn }] */
-  function lightbox(list, start, opener) {
+  function lightbox(list, start, opener, film) {
     let i = start;
     const mobile = matchMedia('(max-width: 680px), (hover: none) and (pointer: coarse)');
     const track = el('div', { class: 'lightbox-track' });
@@ -158,34 +161,51 @@
       track.append(figure);
       return { figure, image, label };
     });
+    if (film) {
+      const label = t(film.title, film.titleEn);
+      const figure = el('div', { class: 'lightbox-slide is-video', 'aria-hidden': 'true', inert: '' });
+      const video = el('video', {
+        controls: '', playsinline: '', preload: 'none', src: film.src, poster: film.poster, 'aria-label': label
+      });
+      figure.append(video);
+      track.append(figure);
+      slides.push({ figure, video, label });
+    }
     const cap = el('span', { class: 'lightbox-caption' });
     const count = el('span', { class: 'mono', 'aria-live': 'polite', 'aria-atomic': 'true' });
     const prev = el('button', { type: 'button', 'aria-label': t('上一张', 'Previous') }, '←');
     const next = el('button', { type: 'button', 'aria-label': t('下一张', 'Next') }, '→');
     const loadPreview = (index) => {
       const slide = slides[index];
-      if (!slide || slide.image.hasAttribute('src')) return;
+      if (!slide?.image || slide.image.hasAttribute('src')) return;
       const base = list[index].base;
       slide.image.addEventListener('error', () => { slide.image.src = `${base}-1000.jpg`; }, { once: true });
       slide.image.src = `${base}-1000.webp`;
     };
     const show = (index) => {
-      slides[i].figure.classList.remove('is-current');
-      slides[i].figure.setAttribute('aria-hidden', 'true');
+      const previous = slides[i];
+      if (i !== index && previous.video) {
+        previous.video.pause();
+        if (previous.figure.contains(document.activeElement)) $('#modal-close').focus({ preventScroll: true });
+        previous.figure.inert = true;
+      }
+      previous.figure.classList.remove('is-current');
+      previous.figure.setAttribute('aria-hidden', 'true');
       i = index;
       const { figure, image, label } = slides[i];
       figure.classList.add('is-current');
       figure.removeAttribute('aria-hidden');
+      figure.inert = false;
       cap.textContent = label;
-      count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+      count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
       prev.disabled = mobile.matches && i === 0;
-      next.disabled = mobile.matches && i === list.length - 1;
+      next.disabled = mobile.matches && i === slides.length - 1;
       loadPreview(i);
       if (mobile.matches) {
         loadPreview(i - 1);
         loadPreview(i + 1);
       }
-      if (image.dataset.full) return;
+      if (!image || image.dataset.full) return;
       image.dataset.full = 'true';
       const full = new Image();
       full.src = `${list[i].base}-2000.jpg`;
@@ -196,7 +216,7 @@
     };
     const go = (direction) => {
       if (!mobile.matches) {
-        show((i + direction + list.length) % list.length);
+        show((i + direction + slides.length) % slides.length);
         return;
       }
       const target = i + direction;
@@ -209,16 +229,16 @@
     const nav = el('div', { class: 'nav' });
     nav.append(prev, next);
     const bar = el('div', { class: 'lightbox-bar' });
-    if (list.length > 1) bar.append(count, cap, nav);
+    if (slides.length > 1) bar.append(count, cap, nav);
     else bar.append(cap);
     const wrap = el('div', { class: 'lightbox' });
     wrap.append(track, bar);
-    const h = el('h2', { id: 'modal-title', class: 'visually-hidden' }, t('活动照片', 'Event photos'));
+    const h = el('h2', { id: 'modal-title', class: 'visually-hidden' }, film ? t('活动影像', 'Event photos and video') : t('活动照片', 'Event photos'));
     h.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
     show(start);
     opener?.focus({ preventScroll: true });
     open([h, wrap], true);
-    if (list.length > 1) {
+    if (slides.length > 1) {
       let width = track.clientWidth;
       if (mobile.matches) track.scrollLeft = i * width;
       track.addEventListener('scroll', () => {
@@ -235,11 +255,36 @@
       layout.observe(track);
       modal.addEventListener('close', () => layout.disconnect(), { once: true });
       modal.onkeydown = (event) => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        if (event.target.closest('video') || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
         event.preventDefault();
         go(event.key === 'ArrowLeft' ? -1 : 1);
       };
     }
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    let swipe = null;
+    modal.addEventListener('pointerdown', (event) => {
+      if (!mobile.matches || event.pointerType !== 'touch') return;
+      const video = event.target.closest('video');
+      const onVideoControls = video && event.clientY > video.getBoundingClientRect().bottom - 56;
+      swipe = event.isPrimary && (window.visualViewport?.scale ?? 1) <= 1 &&
+        !onVideoControls && !event.target.closest('button, .lightbox-caption')
+        ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+        : null;
+    }, options);
+    modal.addEventListener('pointerup', (event) => {
+      if (swipe?.id !== event.pointerId) return;
+      const dx = Math.abs(event.clientX - swipe.x);
+      const dy = Math.abs(event.clientY - swipe.y);
+      swipe = null;
+      if (dy >= 64 && dy > 1.4 * dx) close();
+    }, options);
+    modal.addEventListener('pointercancel', () => { swipe = null; }, options);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) slides[i].video?.pause(); }, options);
+    modal.addEventListener('close', () => {
+      slides[i].video?.pause();
+      listeners.abort();
+    }, { once: true });
     $('#modal-close').focus({ preventScroll: true });
   }
 
@@ -249,6 +294,10 @@
     if (trigger && views[trigger.dataset.tool]) open(views[trigger.dataset.tool]());
   });
   $('#modal-close').addEventListener('click', close);
+  modal.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
   modal.addEventListener('close', () => { stopTimer(); modal.onkeydown = null; });
   modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
 

@@ -100,7 +100,7 @@
   let filter = 'all';
   const openSet = new Set(EVENTS.filter((e) => e.previewOpen).map((e) => e.date));
 
-  function picture(p, i, list) {
+  function picture(p, i, list, film) {
     const b = el('button', 'ev-thumb');
     b.type = 'button';
     b.dataset.n = pad(i + 1);
@@ -117,7 +117,11 @@
     img.decoding = 'async';
     pic.append(src, img);
     b.append(pic);
-    b.addEventListener('click', () => window.TGO_TOOLS && window.TGO_TOOLS.lightbox(list, i, b));
+    b.addEventListener('click', () => {
+      if (!window.TGO_TOOLS) return;
+      stopFilms(document);
+      window.TGO_TOOLS.lightbox(list, i, b, film);
+    });
     return b;
   }
 
@@ -260,7 +264,7 @@
     }
     if (ev.photos.length || ev.video) {
       const grid = el('div', 'ev-media');
-      ev.photos.forEach((p, i) => grid.append(picture(p, i, ev.photos)));
+      ev.photos.forEach((p, i) => grid.append(picture(p, i, ev.photos, ev.video)));
       if (ev.video) grid.append(filmTile(ev.video, place));
       inner.append(grid);
     }

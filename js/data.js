@@ -77,13 +77,12 @@ window.TGO_EVENTS = [
     ] },
   { date: '2026-11-16', label: '2026.11.16', ...groupMeeting(2, 1),
     photos: [{ src: 'meeting-2026-11-16', alt: '第二届第一次小组会议：组员在会议桌旁与线上参会者合影', altEn: 'Group photo with members at the meeting table and online at the first meeting of the second term', w: 4, h: 3 }] },
-  { date: '2026-11-28', label: '2026.11.28', type: 'outside', scheduled: true,
+  { date: '2026-11-28', label: '2026.11.28', type: 'outside', previewOpen: true,
     title: 'TGO TALKS 第三季', titleEn: 'TGO TALKS · Season 3',
     time: '14:00–17:30', place: '北京海淀区搜狐媒体大厦', placeEn: 'Sohu Media Plaza, Haidian, Beijing',
-    summary: 'TGO 鲲鹏会北京分会邀请八位讲者，从跨领域学习、转行做 IP 律师，到 40 岁 IT 管理者的职场选择与日常健康，分享亲身经历。',
-    summaryEn: 'TGO Beijing speakers share their experiences learning unfamiliar fields, moving into IP law, navigating an IT management career at 40 and making time for health.',
-    poster: { src: 'assets/photos/tgo-talks-s3-kang-jianhua.png', alt: '康建华讲者海报，附 TGO 鲲鹏会直播预约码', altEn: 'Speaker poster for Kang Jianhua with the livestream reservation code',
-      caption: '线上预约：扫此海报码。线下报名：扫活动主海报上方的小程序码。', captionEn: 'For the livestream, scan this poster. For in-person registration, use the mini-program code on the main event poster.' } },
+    summary: 'TGO 鲲鹏会北京分会举办了 TGO TALKS 第三季，TGO46 组员康建华登台分享。',
+    summaryEn: 'TGO Beijing hosted TGO TALKS Season 3, where TGO46 member Kang Jianhua spoke onstage.',
+    photos: [{ src: 'tgo-talks-2026-11-28-kang-jianhua', alt: '康建华手持麦克风，在 TGO TALKS 第三季现场分享', altEn: 'Kang Jianhua speaking into a microphone onstage at TGO TALKS Season 3', w: 3, h: 2 }] },
   { date: '2026-12-14', label: '2026.12.14', ...groupMeeting(2, 2), scheduled: true }
 ].map((e) => ({ ...e, photos: (e.photos || []).map((p) => ({ ...p, base: P + p.src })) }));
 

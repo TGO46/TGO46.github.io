@@ -165,9 +165,19 @@
       const label = t(film.title, film.titleEn);
       const figure = el('div', { class: 'lightbox-slide is-video', 'aria-hidden': 'true', inert: '' });
       const video = el('video', {
-        controls: '', playsinline: '', preload: 'none', src: film.src, poster: film.poster, 'aria-label': label
+        playsinline: '', preload: 'none', poster: film.poster, 'aria-label': label
       });
-      figure.append(video);
+      const play = el('button', { type: 'button', class: 'lightbox-play', 'aria-label': t('播放：', 'Play: ') + label });
+      play.addEventListener('click', () => {
+        play.disabled = true;
+        if (!video.hasAttribute('src')) video.src = film.src;
+        video.play().then(() => {
+          video.controls = true;
+          play.hidden = true;
+          if (!figure.inert && modal.open) video.focus({ preventScroll: true });
+        }).catch(() => { play.disabled = false; });
+      });
+      figure.append(video, play);
       track.append(figure);
       slides.push({ figure, video, label });
     }
@@ -266,7 +276,7 @@
     modal.addEventListener('pointerdown', (event) => {
       if (!mobile.matches || event.pointerType !== 'touch') return;
       const video = event.target.closest('video');
-      const onVideoControls = video && event.clientY > video.getBoundingClientRect().bottom - 56;
+      const onVideoControls = video?.controls && event.clientY > video.getBoundingClientRect().bottom - 56;
       swipe = event.isPrimary && (window.visualViewport?.scale ?? 1) <= 1 &&
         !onVideoControls && !event.target.closest('button, .lightbox-caption')
         ? { id: event.pointerId, x: event.clientX, y: event.clientY }

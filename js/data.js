@@ -83,7 +83,9 @@ window.TGO_EVENTS = [
     summary: 'TGO 鲲鹏会北京分会举办了 TGO TALKS 第三季，我们组康建华首发分享。',
     summaryEn: 'TGO Beijing hosted TGO TALKS Season 3, and our group’s Kang Jianhua was the first speaker.',
     photos: [{ src: 'tgo-talks-2026-11-28-kang-jianhua', alt: '康建华手持麦克风，在 TGO TALKS 第三季现场分享', altEn: 'Kang Jianhua speaking into a microphone onstage at TGO TALKS Season 3', w: 3, h: 2 }] },
-  { date: '2026-12-14', label: '2026.12.14', ...groupMeeting(2, 2), scheduled: true }
+  { date: '2026-12-21', label: '2026.12.21', ...groupMeeting(2, 2), previewOpen: true,
+    talks: [{ speaker: '唐常芳', speakerEn: 'Tang Changfang', title: '财富管理与风险管控', titleEn: 'Wealth Management and Risk Control' }],
+    photos: [{ src: 'meeting-2026-12-21', alt: '12 月小组会议现场，组员围坐在会议桌旁合影', altEn: 'Group photo around the conference table at the December meeting', w: 4, h: 3 }] }
 ].map((e) => ({ ...e, photos: (e.photos || []).map((p) => ({ ...p, base: P + p.src })) }));
 
 /* Co-creation: real, shipped work only. */
